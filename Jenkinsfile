@@ -25,5 +25,23 @@ pipeline {
                 '''
             }
         }
+
+        stage('Deploy with Ansible') {
+            steps {
+                sh '''
+                    sudo -n /usr/bin/ansible-playbook \
+                    -i ansible/inventory/hosts \
+                    ansible/playbooks/deploy.yml
+                '''
+            }
+        }
+
+        stage('Health Check') {
+            steps {
+                sh '''
+                    curl --fail http://127.0.0.1/health
+                '''
+            }
+        }
     }
 }
