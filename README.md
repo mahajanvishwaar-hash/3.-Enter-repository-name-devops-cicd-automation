@@ -194,3 +194,14 @@ This project provided practical experience with:
 Vishwa Mahajan
 
 GitHub: https://github.com/mahajanvishwaar-hash
+
+## Project Screenshots
+
+### Jenkins Pipeline and Tests
+![Jenkins Pipeline and Tests](docs/screenshots/jenkins-pipeline-and-tests.png)
+
+### Ansible Deployment
+![Ansible Deployment](docs/screenshots/jenkins-ansible-deployment.png)
+
+### Health Check and Successful Build
+![Health Check and Successful Build](docs/screenshots/jenkins-health-check-success.png)
