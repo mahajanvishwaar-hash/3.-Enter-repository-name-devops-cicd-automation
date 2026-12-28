@@ -195,13 +195,17 @@ Vishwa Mahajan
 
 GitHub: https://github.com/mahajanvishwaar-hash
 
+
 ## Project Screenshots
 
-### Jenkins Pipeline and Tests
-![Jenkins Pipeline and Tests](docs/screenshots/jenkins-pipeline-and-tests.png)
+### Jenkins Pipeline and Checkout
+![Jenkins Pipeline](docs/screenshots/pipeline.png)
+
+### Dependency Installation and Tests
+![Tests](docs/screenshots/tests.png)
 
 ### Ansible Deployment
-![Ansible Deployment](docs/screenshots/jenkins-ansible-deployment.png)
+![Ansible Deployment](docs/screenshots/ansible.png)
 
 ### Health Check and Successful Build
-![Health Check and Successful Build](docs/screenshots/jenkins-health-check-success.png)
+![Successful Build](docs/screenshots/success.png)
