@@ -1,3 +1,4 @@
+
 ---
 - name: Deploy Flask application
   hosts: webservers
@@ -11,7 +12,7 @@
         owner: vagrant
         group: vagrant
         mode: '0755'
-  
+
     - name: Copy Flask application
       ansible.builtin.copy:
         src: "{{ playbook_dir }}/../../app"
@@ -19,6 +20,7 @@
         owner: vagrant
         group: vagrant
         mode: preserve
+      notify: Restart Gunicorn
 
     - name: Copy requirements file
       ansible.builtin.copy:
@@ -27,7 +29,7 @@
         owner: vagrant
         group: vagrant
         mode: '0644'
-    
+
     - name: Create Python virtual environment
       ansible.builtin.command:
         cmd: python3 -m venv /opt/devops-cicd-automation/venv
@@ -58,10 +60,45 @@
 
           [Install]
           WantedBy=multi-user.target
+      notify: Restart Gunicorn
 
-    - name: Reload systemd and start Gunicorn
+    - name: Enable and start Gunicorn
       ansible.builtin.systemd:
         name: devops-cicd
         state: started
         enabled: yes
         daemon_reload: yes
+
+    - name: Configure Nginx reverse proxy
+      ansible.builtin.template:
+        src: "{{ playbook_dir }}/../templates/nginx.conf.j2"
+        dest: /etc/nginx/sites-available/devops-cicd
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Reload Nginx
+
+    - name: Enable Nginx site
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/devops-cicd
+        dest: /etc/nginx/sites-enabled/devops-cicd
+        state: link
+      notify: Reload Nginx
+
+    - name: Validate Nginx configuration
+      ansible.builtin.command:
+        cmd: nginx -t
+      changed_when: false
+
+  handlers:
+    - name: Restart Gunicorn
+      ansible.builtin.systemd:
+        name: devops-cicd
+        state: restarted
+        enabled: yes
+        daemon_reload: yes
+
+    - name: Reload Nginx
+      ansible.builtin.systemd:
+        name: nginx
+        state: reloaded
