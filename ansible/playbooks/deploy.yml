@@ -1,0 +1,67 @@
+---
+- name: Deploy Flask application
+  hosts: webservers
+  become: yes
+
+  tasks:
+    - name: Create application directory
+      ansible.builtin.file:
+        path: /opt/devops-cicd-automation
+        state: directory
+        owner: vagrant
+        group: vagrant
+        mode: '0755'
+  
+    - name: Copy Flask application
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../../app"
+        dest: /opt/devops-cicd-automation/
+        owner: vagrant
+        group: vagrant
+        mode: preserve
+
+    - name: Copy requirements file
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../../requirements.txt"
+        dest: /opt/devops-cicd-automation/requirements.txt
+        owner: vagrant
+        group: vagrant
+        mode: '0644'
+    
+    - name: Create Python virtual environment
+      ansible.builtin.command:
+        cmd: python3 -m venv /opt/devops-cicd-automation/venv
+        creates: /opt/devops-cicd-automation/venv/bin/python
+
+    - name: Install Python dependencies
+      ansible.builtin.pip:
+        requirements: /opt/devops-cicd-automation/requirements.txt
+        virtualenv: /opt/devops-cicd-automation/venv
+
+    - name: Create Gunicorn systemd service
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/devops-cicd.service
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          [Unit]
+          Description=DevOps CI/CD Flask Application
+          After=network.target
+
+          [Service]
+          User=vagrant
+          Group=vagrant
+          WorkingDirectory=/opt/devops-cicd-automation
+          ExecStart=/opt/devops-cicd-automation/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:5000 app.app:app
+          Restart=always
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Reload systemd and start Gunicorn
+      ansible.builtin.systemd:
+        name: devops-cicd
+        state: started
+        enabled: yes
+        daemon_reload: yes
